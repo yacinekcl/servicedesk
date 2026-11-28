@@ -34,7 +34,11 @@ class TicketController extends Controller
 
         return view('tickets.index', [
             'tickets' => $tickets,
-            'categories' => Category::with('incidentTypes:id,category_id,name')->get(['id', 'name']),
+            'categories' => Category::orderBy('name')->get(['id', 'name']), // filtre : toutes, même inactives
+'formCategories' => Category::active()
+    ->with(['incidentTypes' => fn ($q) => $q->active()->orderBy('name')->select('id', 'category_id', 'name')])
+    ->orderBy('name')
+    ->get(['id', 'name']), // « Nouveau ticket » : actives seulement
             'nextNumber' => Ticket::generateNumber(),
             'search' => $search,
             'status' => $status,
@@ -47,11 +51,13 @@ class TicketController extends Controller
     {
         $data = $request->validate([
             'office_number' => ['required', 'string', 'max:20'],
-            'category_id' => ['required', 'exists:categories,id'],
-            'incident_type_id' => [
-                'required',
-                Rule::exists('incident_types', 'id')->where('category_id', $request->category_id),
-            ],
+            'category_id' => ['required', Rule::exists('categories', 'id')->where('is_active', true)],
+'incident_type_id' => [
+    'required',
+    Rule::exists('incident_types', 'id')
+        ->where('category_id', $request->category_id)
+        ->where('is_active', true),
+],
             'message' => ['nullable', 'string', 'max:2000'],
         ]);
 

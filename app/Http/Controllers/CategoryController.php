@@ -52,17 +52,13 @@ class CategoryController extends Controller
         return back()->with('success', "La catégorie « {$category->name} » a été modifiée.");
     }
 
-    public function destroy(Category $category)
+    // Activer / désactiver : une catégorie inactive n'apparaît plus dans « Nouveau ticket »
+    public function toggle(Category $category)
     {
-        if ($category->tickets()->exists()) {
-            return back()->withErrors(['delete' => "La catégorie « {$category->name} » est utilisée par des tickets et ne peut pas être supprimée."]);
-        }
+        $category->update(['is_active' => ! $category->is_active]);
 
-        $name = $category->name;
-        $category->delete(); // supprime aussi ses types et ses liens avec les ingénieurs
-
-        return redirect()
-            ->route('categories.index')
-            ->with('success', "La catégorie « {$name} » a été supprimée.");
+        return back()->with('success', $category->is_active
+            ? "La catégorie « {$category->name} » est activée."
+            : "La catégorie « {$category->name} » est désactivée : elle n'apparaît plus dans « Nouveau ticket ». Les tickets existants ne changent pas.");
     }
 }

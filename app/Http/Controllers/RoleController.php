@@ -71,20 +71,14 @@ class RoleController extends Controller
             ->with('success', "Le rôle « {$role->name} » a été modifié.");
     }
 
-    public function destroy(Role $role)
+    // Activer / désactiver : un rôle inactif ne peut plus être attribué
+    public function toggle(Role $role)
     {
-        if ($role->users()->exists()) {
-            return back()->withErrors([
-                'delete' => "Le rôle « {$role->name} » est attribué à des utilisateurs et ne peut pas être supprimé.",
-            ]);
-        }
+        $role->update(['is_active' => ! $role->is_active]);
 
-        $name = $role->name;
-        $role->delete();
-
-        return redirect()
-            ->route('roles.index')
-            ->with('success', "Le rôle « {$name} » a été supprimé.");
+        return back()->with('success', $role->is_active
+            ? "Le rôle « {$role->name} » est activé."
+            : "Le rôle « {$role->name} » est désactivé : il ne peut plus être attribué à des utilisateurs.");
     }
 
     // Y a-t-il un utilisateur actif, avec un autre rôle administrateur ?

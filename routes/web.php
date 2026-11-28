@@ -42,23 +42,22 @@ Route::middleware('auth')->group(function () {
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
         Route::get('/categories/{category}', [CategoryController::class, 'show'])->name('categories.show');
         Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+        Route::patch('/categories/{category}/statut', [CategoryController::class, 'toggle'])->name('categories.toggle');
 
         Route::post('/categories/{category}/types', [IncidentTypeController::class, 'store'])->name('incident-types.store');
         Route::put('/types/{incidentType}', [IncidentTypeController::class, 'update'])->name('incident-types.update');
-        Route::delete('/types/{incidentType}', [IncidentTypeController::class, 'destroy'])->name('incident-types.destroy');
+        Route::patch('/types/{incidentType}/statut', [IncidentTypeController::class, 'toggle'])->name('incident-types.toggle');
 
         // Rôles
         Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
         Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
         Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
-        Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+        Route::patch('/roles/{role}/statut', [RoleController::class, 'toggle'])->name('roles.toggle');
 
         // Utilisateurs
         Route::get('/utilisateurs', [UserController::class, 'index'])->name('users.index');
         Route::post('/utilisateurs', [UserController::class, 'store'])->name('users.store');
         Route::put('/utilisateurs/{user}', [UserController::class, 'update'])->name('users.update');
         Route::patch('/utilisateurs/{user}/statut', [UserController::class, 'toggle'])->name('users.toggle');
-        Route::delete('/utilisateurs/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     });
 });

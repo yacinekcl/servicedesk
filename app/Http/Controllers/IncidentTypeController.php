@@ -49,18 +49,12 @@ class IncidentTypeController extends Controller
             ->with('success', "Le type « {$incidentType->name} » a été modifié.");
     }
 
-    public function destroy(IncidentType $incidentType)
+    public function toggle(IncidentType $incidentType)
     {
-        if ($incidentType->tickets()->exists()) {
-            return back()->withErrors(['delete' => "Le type « {$incidentType->name} » est utilisé par des tickets et ne peut pas être supprimé."]);
-        }
+        $incidentType->update(['is_active' => ! $incidentType->is_active]);
 
-        $categoryId = $incidentType->category_id;
-        $name = $incidentType->name;
-        $incidentType->delete();
-
-        return redirect()
-            ->route('categories.show', $categoryId)
-            ->with('success', "Le type « {$name} » a été supprimé.");
+        return back()->with('success', $incidentType->is_active
+            ? "Le type « {$incidentType->name} » est activé."
+            : "Le type « {$incidentType->name} » est désactivé : il n'apparaît plus dans « Nouveau ticket ».");
     }
 }

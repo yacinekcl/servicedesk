@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Role;
-use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,7 +26,7 @@ class UserController extends Controller
         'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
         'password.max' => 'Le mot de passe ne doit pas dépasser 255 caractères.',
         'role_id.required' => 'Le rôle est obligatoire.',
-        'role_id.exists' => "Ce rôle n'existe pas.",
+        'role_id.exists' => "Ce rôle n'est pas disponible.",
         'categories.*.exists' => "Une catégorie sélectionnée n'existe pas.",
     ];
 
@@ -57,8 +56,8 @@ class UserController extends Controller
 
         return view('users.index', [
             'users' => $users,
-            'roles' => Role::orderBy('name')->get(['id', 'name', 'handles_tickets']),
-            'categories' => Category::orderBy('name')->get(['id', 'name']),
+            'roles' => Role::orderBy('name')->get(['id', 'name', 'handles_tickets', 'is_active']),
+            'categories' => Category::orderBy('name')->get(['id', 'name', 'is_active']),
             'search' => $search,
             'roleId' => $roleId,
             'status' => $status,
@@ -144,33 +143,7 @@ class UserController extends Controller
             : "Le compte de {$user->name} est désactivé.");
     }
 
-    public function destroy(Request $request, User $user)
-    {
-        if ($user->id === $request->user()->id) {
-            return back()->withErrors(['action' => 'Vous ne pouvez pas supprimer votre propre compte.']);
-        }
-
-        if ($this->isLastActiveAdmin($user)) {
-            return back()->withErrors(['action' => 'Impossible : cet utilisateur est le dernier administrateur actif.']);
-        }
-
-        $hasTickets = Ticket::where('user_id', $user->id)
-            ->orWhere('assigned_to', $user->id)
-            ->exists();
-
-        if ($hasTickets) {
-            return back()->withErrors([
-                'action' => "{$user->name} est lié à des tickets et ne peut pas être supprimé. Désactivez son compte à la place.",
-            ]);
-        }
-
-        $name = $user->name;
-        $user->delete();
-
-        return redirect()
-            ->route('users.index')
-            ->with('success', "L'utilisateur {$name} a été supprimé.");
-    }
+    
 
     private function rules(?User $user = null): array
     {
@@ -182,7 +155,12 @@ class UserController extends Controller
             'password' => $user
                 ? ['nullable', 'string', 'min:8', 'max:255']
                 : ['required', 'string', 'min:8', 'max:255'],
-            'role_id' => ['required', 'exists:roles,id'],
+            'role_id' => ['required', Rule::exists('roles', 'id')->where(function ($q) use ($user) {
+    $q->where('is_active', true);
+    if ($user) {
+        $q->orWhere('id', $user->role_id);
+    }
+            })],
             'categories' => ['nullable', 'array'],
             'categories.*' => ['exists:categories,id'],
         ];

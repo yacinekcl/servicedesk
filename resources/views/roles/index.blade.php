@@ -19,6 +19,7 @@
                     <th class="px-4 py-3 font-semibold">Description</th>
                     <th class="px-4 py-3 font-semibold">Périmètre</th>
                     <th class="px-4 py-3 font-semibold">Utilisateurs</th>
+                    <th class="px-4 py-3 font-semibold">Statut</th>
                     <th class="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
             </thead>
@@ -29,22 +30,14 @@
                     <td class="max-w-xs px-4 py-3 align-middle text-slate-600">{{ $r->description ?: '—' }}</td>
                     <td class="max-w-xs px-4 py-3 align-middle text-slate-600">{{ $r->scope ?: '—' }}</td>
                     <td class="px-4 py-3 align-middle">{{ $r->users_count }}</td>
+                    <td class="px-4 py-3 align-middle"><x-active-badge :active="$r->is_active" /></td>
                     <td class="whitespace-nowrap px-4 py-3 align-middle">
                         <div class="flex items-center justify-end gap-2">
                             <button type="button" onclick="openEdit(@js($r->only(['id', 'name', 'description', 'scope', 'is_admin', 'handles_tickets'])))"
                                     class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">Modifier</button>
 
-                            @if($r->users_count > 0)
-                                <button type="button" disabled title="Attribué à des utilisateurs"
-                                        class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
-                            @else
-                                <form method="POST" action="{{ route('roles.destroy', $r) }}"
-                                      onsubmit="return confirm('Supprimer ce rôle ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50">Supprimer</button>
-                                </form>
-                            @endif
+                            <x-toggle-status :action="route('roles.toggle', $r)" :active="$r->is_active"
+                                confirm="Désactiver ce rôle ? Il ne pourra plus être attribué à des utilisateurs." />
                         </div>
                     </td>
                 </tr>
@@ -56,46 +49,51 @@
     </div>
 
     {{-- Vue mobile (Cartes) --}}
-    <div class="space-y-4 md:hidden">
-        @forelse($roles as $r)
-            <div class="space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                    <span class="font-semibold text-slate-900">{{ $r->name }}</span>
-                    <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">{{ $r->users_count }}</span>
+<div class="space-y-4 md:hidden">
+    @forelse($roles as $r)
+        <div class="space-y-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            {{-- Card Header --}}
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <span class="font-semibold text-slate-900">{{ $r->name }}</span>
+                <x-active-badge :active="$r->is_active" />
+            </div>
+
+            <div class="space-y-1.5 text-sm text-slate-600">
+                <div class="flex justify-between gap-4">
+                    <span class="font-medium text-slate-400">Utilisateurs :</span>
+                    <span class="font-medium text-slate-900">{{ $r->users_count }}</span>
                 </div>
-
-                <div class="space-y-1.5 text-sm text-slate-600">
-                    <div class="flex justify-between gap-4">
-                        <span class="font-medium text-slate-400">Description :</span>
-                        <span class="text-right text-slate-700">{{ $r->description ?: '—' }}</span>
-                    </div>
-                    <div class="flex justify-between gap-4">
-                        <span class="font-medium text-slate-400">Périmètre :</span>
-                        <span class="text-right text-slate-700">{{ $r->scope ?: '—' }}</span>
-                    </div>
+                <div class="flex justify-between gap-4">
+                    <span class="font-medium text-slate-400">Description :</span>
+                    <span class="text-right text-slate-700">{{ $r->description ?: '—' }}</span>
                 </div>
-
-                <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-                    <button type="button" onclick="openEdit(@js($r->only(['id', 'name', 'description', 'scope', 'is_admin', 'handles_tickets'])))"
-                            class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Modifier</button>
-
-                    @if($r->users_count > 0)
-                        <button type="button" disabled title="Attribué à des utilisateurs"
-                                class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
-                    @else
-                        <form method="POST" action="{{ route('roles.destroy', $r) }}"
-                              onsubmit="return confirm('Supprimer ce rôle ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50">Supprimer</button>
-                        </form>
-                    @endif
+                <div class="flex justify-between gap-4">
+                    <span class="font-medium text-slate-400">Périmètre :</span>
+                    <span class="text-right text-slate-700">{{ $r->scope ?: '—' }}</span>
                 </div>
             </div>
-        @empty
-            <div class="rounded-lg border border-slate-200 bg-white p-8 text-center text-slate-400">Aucun rôle.</div>
-        @endforelse
-    </div>
+
+            <div class="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+                <button type="button" onclick="openEdit(@js($r->only(['id', 'name', 'description', 'scope', 'is_admin', 'handles_tickets'])))"
+                        class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Modifier</button>
+
+                @if($r->users_count > 0)
+                    <button type="button" disabled title="Attribué à des utilisateurs"
+                            class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
+                @else
+                    <form method="POST" action="{{ route('roles.destroy', $r) }}"
+                          onsubmit="return confirm('Supprimer ce rôle ?')">
+                        @csrf
+                        @method('DELETE')
+                        <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50">Supprimer</button>
+                    </form>
+                @endif
+            </div>
+        </div>
+    @empty
+        <div class="rounded-lg border border-slate-200 bg-white p-8 text-center text-slate-400">Aucun rôle.</div>
+    @endforelse
+</div>
 
     {{-- Nouveau rôle --}}
     <dialog id="create-role" class="m-auto w-full max-w-lg rounded-lg border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-black/40">

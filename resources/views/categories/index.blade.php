@@ -18,6 +18,7 @@
                     <th class="px-4 py-3 font-semibold">Catégorie</th>
                     <th class="px-4 py-3 font-semibold">Types d'incidents</th>
                     <th class="px-4 py-3 font-semibold">Tickets</th>
+                    <th class="px-4 py-3 font-semibold">Statut</th>
                     <th class="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
             </thead>
@@ -29,6 +30,7 @@
                     </td>
                     <td class="px-4 py-3">{{ $c->incident_types_count }}</td>
                     <td class="px-4 py-3">{{ $c->tickets_count }}</td>
+                    <td class="px-4 py-3"><x-active-badge :active="$c->is_active" /></td>
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap items-center justify-end gap-2">
                             <a href="{{ route('categories.show', $c) }}"
@@ -37,17 +39,8 @@
                             <button type="button" onclick="openEdit({{ $c->id }}, @js($c->name))"
                                     class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">Modifier</button>
 
-                            @if($c->tickets_count > 0)
-                                <button type="button" disabled title="Utilisée par des tickets"
-                                        class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
-                            @else
-                                <form method="POST" action="{{ route('categories.destroy', $c) }}"
-                                      onsubmit="return confirm('Supprimer cette catégorie et ses types d\'incidents ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50">Supprimer</button>
-                                </form>
-                            @endif
+                            <x-toggle-status :action="route('categories.toggle', $c)" :active="$c->is_active"
+    confirm="Désactiver cette catégorie ? Elle n'apparaîtra plus dans « Nouveau ticket » (les tickets existants ne changent pas)." />
                         </div>
                     </td>
                 </tr>
@@ -65,6 +58,11 @@
                 <div class="border-b border-slate-100 pb-3">
                     <a href="{{ route('categories.show', $c) }}" class="font-semibold text-[#f37021] hover:underline">{{ $c->name }}</a>
                 </div>
+
+                <div class="border-b border-slate-100 pb-3">
+                    <td class="px-4 py-3"><x-active-badge :active="$c->is_active" /></td>
+                </div>
+
 
                 <div class="space-y-1.5 text-sm text-slate-600">
                     <div class="flex justify-between gap-4">
@@ -84,17 +82,8 @@
                     <button type="button" onclick="openEdit({{ $c->id }}, @js($c->name))"
                             class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Modifier</button>
 
-                    @if($c->tickets_count > 0)
-                        <button type="button" disabled title="Utilisée par des tickets"
-                                class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
-                    @else
-                        <form method="POST" action="{{ route('categories.destroy', $c) }}"
-                              onsubmit="return confirm('Supprimer cette catégorie et ses types d\'incidents ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50">Supprimer</button>
-                        </form>
-                    @endif
+                   <x-toggle-status :action="route('categories.toggle', $c)" :active="$c->is_active"
+    confirm="Désactiver cette catégorie ? Elle n'apparaîtra plus dans « Nouveau ticket » (les tickets existants ne changent pas)." />
                 </div>
             </div>
         @empty

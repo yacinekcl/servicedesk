@@ -21,6 +21,7 @@
                 <tr>
                     <th class="px-4 py-3 font-semibold">Type d'incident</th>
                     <th class="px-4 py-3 font-semibold">Tickets</th>
+                    <th class="px-4 py-3 font-semibold">Statut</th>
                     <th class="px-4 py-3 font-semibold text-right">Actions</th>
                 </tr>
             </thead>
@@ -29,22 +30,13 @@
                 <tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 font-medium text-slate-900">{{ $t->name }}</td>
                     <td class="px-4 py-3">{{ $t->tickets_count }}</td>
+                    <td class="px-4 py-3"><x-active-badge :active="$t->is_active" /></td>
                     <td class="px-4 py-3">
                         <div class="flex flex-wrap items-center justify-end gap-2">
                             <button type="button" onclick="openEdit({{ $t->id }}, @js($t->name))"
                                     class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">Modifier</button>
 
-                            @if($t->tickets_count > 0)
-                                <button type="button" disabled title="Utilisé par des tickets"
-                                        class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
-                            @else
-                                <form method="POST" action="{{ route('incident-types.destroy', $t) }}"
-                                      onsubmit="return confirm('Supprimer ce type d\'incident ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 transition-colors hover:bg-rose-50">Supprimer</button>
-                                </form>
-                            @endif
+                            <x-toggle-status :action="route('incident-types.toggle', $t)" :active="$t->is_active" />
                         </div>
                     </td>
                 </tr>
@@ -68,17 +60,7 @@
                     <button type="button" onclick="openEdit({{ $t->id }}, @js($t->name))"
                             class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50">Modifier</button>
 
-                    @if($t->tickets_count > 0)
-                        <button type="button" disabled title="Utilisé par des tickets"
-                                class="cursor-not-allowed rounded-md border border-rose-200 bg-rose-50/50 px-3 py-1.5 text-xs font-medium text-rose-300">Supprimer</button>
-                    @else
-                        <form method="POST" action="{{ route('incident-types.destroy', $t) }}"
-                              onsubmit="return confirm('Supprimer ce type d\'incident ?')">
-                            @csrf
-                            @method('DELETE')
-                            <button class="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50">Supprimer</button>
-                        </form>
-                    @endif
+                    <x-toggle-status :action="route('incident-types.toggle', $t)" :active="$t->is_active" />
                 </div>
             </div>
         @empty

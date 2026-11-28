@@ -18,6 +18,7 @@ return new class extends Migration
     $table->string('scope')->nullable();   // périmètre (libellé)
     $table->boolean('is_admin')->default(false);
     $table->boolean('handles_tickets')->default(false);
+    $table->boolean('is_active')->default(true);
     $table->timestamps();
 });
     }

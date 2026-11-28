@@ -166,7 +166,7 @@
                 <label class="mb-1 block text-sm font-medium text-slate-700">Catégorie</label>
                 <select id="category" name="category_id" required class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-orange-500 focus:outline-none">
                     <option value="">-- Choisir --</option>
-                    @foreach($categories as $c)
+                    @foreach($formCategories as $c)
                         <option value="{{ $c->id }}" @selected(old('category_id') == $c->id)>{{ $c->name }}</option>
                     @endforeach
                 </select>
@@ -198,7 +198,7 @@
     </dialog>
 
     <script>
-        const data = @json($categories->mapWithKeys(fn ($c) => [$c->id => $c->incidentTypes]));
+        const data = @json($formCategories->mapWithKeys(fn ($c) => [$c->id => $c->incidentTypes]));
         const oldType = @json(old('incident_type_id'));
         const category = document.getElementById('category');
         const type = document.getElementById('incident_type');
