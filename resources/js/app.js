@@ -37,3 +37,8 @@ if (sidebar && sidebarToggle) {
         });
     });
 }
+
+// Charge Chart.js uniquement sur le tableau de bord
+if (document.getElementById('status-chart')) {
+    import('./dashboard.js');
+}

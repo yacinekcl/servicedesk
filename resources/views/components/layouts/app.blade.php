@@ -3,6 +3,7 @@
 
     if (auth()->check()) {
         $menu = collect([
+            ['label' => 'Tableau de bord', 'route' => 'admin.dashboard', 'icon' => 'dashboard', 'can' => 'admin', 'active' => ['admin.dashboard']],
             ['label' => 'Mes demandes', 'route' => 'tickets.index', 'icon' => 'tickets', 'can' => null, 'active' => ['tickets.index']],
             ['label' => 'Traitement des tickets', 'route' => 'tickets.processing', 'icon' => 'processing', 'can' => 'handle-tickets', 'active' => ['tickets.processing*']],
             ['label' => 'Utilisateurs', 'route' => 'users.index', 'icon' => 'users', 'can' => 'admin', 'active' => ['users.*']],

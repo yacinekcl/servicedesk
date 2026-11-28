@@ -9,6 +9,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TicketProcessingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminDashboardController;
 
 Route::redirect('/', '/dashboard');
 
@@ -37,6 +38,10 @@ Route::middleware('auth')->group(function () {
 
     // Administration
     Route::middleware('can:admin')->group(function () {
+
+        // Tableau de bord admin
+        Route::get('/tableau-de-bord', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+
         // Catégories et types d'incidents
         Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');

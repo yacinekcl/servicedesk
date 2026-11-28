@@ -10,8 +10,10 @@ class DashboardController extends Controller
     {
         $user = $request->user()->load('role');
 
-        return $user->isAdmin() || $user->handlesTickets()
-            ? redirect()->route('tickets.processing')
-            : redirect()->route('tickets.index');
+        return match (true) {
+            $user->isAdmin() => redirect()->route('admin.dashboard'),
+            $user->handlesTickets() => redirect()->route('tickets.processing'),
+            default => redirect()->route('tickets.index'),
+        };
     }
 }
