@@ -22,26 +22,35 @@ class Ticket extends Model
     protected $fillable = [
         'ticket_number', 'user_id', 'assigned_to', 'office_number',
         'category_id', 'incident_type_id', 'message', 'status',
+        'taken_at', 'closed_at', 'closed_by',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'taken_at' => 'datetime',
+            'closed_at' => 'datetime',
+        ];
+    }
+
     /**
-     * Prochain numéro : T + aaaa + MM + jj + ordre sur 2 chiffres
-     * (le compteur repart à 01 chaque jour).
+     * Prochain numéro : T + aaaa + MM + jj + ordre (2 chiffres minimum).
+     * Le compteur repart à 01 chaque jour, sans limite journalière.
      */
     public static function generateNumber(): string
-{
-    $prefix = 'T'.now()->format('Ymd');
+    {
+        $prefix = 'T'.now()->format('Ymd');
 
-    // Tri par longueur puis par valeur : ...99 < ...100
-    $last = static::where('ticket_number', 'like', $prefix.'%')
-        ->orderByRaw('LENGTH(ticket_number) DESC')
-        ->orderByDesc('ticket_number')
-        ->value('ticket_number');
+        // Tri par longueur puis par valeur : ...99 < ...100
+        $last = static::where('ticket_number', 'like', $prefix.'%')
+            ->orderByRaw('LENGTH(ticket_number) DESC')
+            ->orderByDesc('ticket_number')
+            ->value('ticket_number');
 
-    $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
+        $next = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
 
-    return $prefix.str_pad((string) $next, 2, '0', STR_PAD_LEFT);
-}
+        return $prefix.str_pad((string) $next, 2, '0', STR_PAD_LEFT);
+    }
 
     public function getStatusLabelAttribute(): string
     {
@@ -61,6 +70,11 @@ class Ticket extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function closer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closed_by');
     }
 
     public function category(): BelongsTo

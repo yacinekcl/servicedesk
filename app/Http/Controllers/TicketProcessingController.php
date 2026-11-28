@@ -25,8 +25,8 @@ class TicketProcessingController extends Controller
 
         $tickets = Ticket::with(['category', 'incidentType', 'user'])
             ->whereIn('category_id', $allowedCategories->pluck('id'))
-            ->when($status, fn ($q) => $q->where('status', $status))
-            ->when($categoryId, fn ($q) => $q->where('category_id', $categoryId))
+            ->when($status, fn($q) => $q->where('status', $status))
+            ->when($categoryId, fn($q) => $q->where('category_id', $categoryId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($q) use ($search) {
                     $q->where('ticket_number', 'like', "%{$search}%")
@@ -64,6 +64,7 @@ class TicketProcessingController extends Controller
         $ticket->update([
             'status' => Ticket::STATUS_IN_PROGRESS,
             'assigned_to' => $request->user()->id,
+            'taken_at' => now(),
         ]);
 
         return back()->with('success', "Le ticket {$ticket->ticket_number} est pris en charge.");
@@ -78,7 +79,11 @@ class TicketProcessingController extends Controller
             return back()->withErrors(['action' => 'Seul un ticket en cours de traitement peut être clôturé.']);
         }
 
-        $ticket->update(['status' => Ticket::STATUS_CLOSED]);
+        $ticket->update([
+            'status' => Ticket::STATUS_CLOSED,
+            'closed_at' => now(),
+            'closed_by' => $request->user()->id,
+        ]);
 
         return back()->with('success', "Le ticket {$ticket->ticket_number} est clôturé.");
     }
