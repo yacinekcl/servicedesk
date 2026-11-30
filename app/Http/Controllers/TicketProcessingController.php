@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Services\TicketNotifier;
 
 class TicketProcessingController extends Controller
 {
@@ -53,54 +54,60 @@ class TicketProcessingController extends Controller
     }
 
     // En attente -> En cours de traitement
-    public function take(Request $request, Ticket $ticket)
-    {
-        $this->authorizeTicket($request, $ticket);
+public function take(Request $request, Ticket $ticket, TicketNotifier $notifier)
+{
+    $this->authorizeTicket($request, $ticket);
 
-        if ($ticket->status !== Ticket::STATUS_PENDING) {
-            return back()->withErrors(['action' => 'Seul un ticket en attente peut être pris en charge.']);
-        }
-
-        $ticket->update([
-            'status' => Ticket::STATUS_IN_PROGRESS,
-            'assigned_to' => $request->user()->id,
-            'taken_at' => now(),
-        ]);
-
-        return back()->with('success', "Le ticket {$ticket->ticket_number} est pris en charge.");
+    if ($ticket->status !== Ticket::STATUS_PENDING) {
+        return back()->withErrors(['action' => 'Seul un ticket en attente peut être pris en charge.']);
     }
 
-    // En cours de traitement -> Clôturé
-    public function close(Request $request, Ticket $ticket)
-    {
-        $this->authorizeTicket($request, $ticket);
+    $ticket->update([
+        'status' => Ticket::STATUS_IN_PROGRESS,
+        'assigned_to' => $request->user()->id,
+        'taken_at' => now(),
+    ]);
 
-        if ($ticket->status !== Ticket::STATUS_IN_PROGRESS) {
-            return back()->withErrors(['action' => 'Seul un ticket en cours de traitement peut être clôturé.']);
-        }
+    $notifier->taken($ticket, $request->user());
 
-        $ticket->update([
-            'status' => Ticket::STATUS_CLOSED,
-            'closed_at' => now(),
-            'closed_by' => $request->user()->id,
-        ]);
+    return back()->with('success', "Le ticket {$ticket->ticket_number} est pris en charge.");
+}
 
-        return back()->with('success', "Le ticket {$ticket->ticket_number} est clôturé.");
+// En cours de traitement -> Clôturé
+public function close(Request $request, Ticket $ticket, TicketNotifier $notifier)
+{
+    $this->authorizeTicket($request, $ticket);
+
+    if ($ticket->status !== Ticket::STATUS_IN_PROGRESS) {
+        return back()->withErrors(['action' => 'Seul un ticket en cours de traitement peut être clôturé.']);
     }
 
-    // En attente ou En cours -> Annulé
-    public function cancel(Request $request, Ticket $ticket)
-    {
-        $this->authorizeTicket($request, $ticket);
+    $ticket->update([
+        'status' => Ticket::STATUS_CLOSED,
+        'closed_at' => now(),
+        'closed_by' => $request->user()->id,
+    ]);
 
-        if (! in_array($ticket->status, [Ticket::STATUS_PENDING, Ticket::STATUS_IN_PROGRESS])) {
-            return back()->withErrors(['action' => 'Ce ticket ne peut plus être annulé.']);
-        }
+    $notifier->closed($ticket, $request->user());
 
-        $ticket->update(['status' => Ticket::STATUS_CANCELLED]);
+    return back()->with('success', "Le ticket {$ticket->ticket_number} est clôturé.");
+}
 
-        return back()->with('success', "Le ticket {$ticket->ticket_number} est annulé.");
+// En attente ou En cours -> Annulé
+public function cancel(Request $request, Ticket $ticket, TicketNotifier $notifier)
+{
+    $this->authorizeTicket($request, $ticket);
+
+    if (! in_array($ticket->status, [Ticket::STATUS_PENDING, Ticket::STATUS_IN_PROGRESS])) {
+        return back()->withErrors(['action' => 'Ce ticket ne peut plus être annulé.']);
     }
+
+    $ticket->update(['status' => Ticket::STATUS_CANCELLED]);
+
+    $notifier->cancelled($ticket, $request->user());
+
+    return back()->with('success', "Le ticket {$ticket->ticket_number} est annulé.");
+}
 
     // L'ingénieur ne gère que ses catégories ; l'admin gère tout
     private function authorizeTicket(Request $request, Ticket $ticket): void

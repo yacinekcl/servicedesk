@@ -47,7 +47,7 @@
     </div>
 
     <div class="mb-6 grid gap-6 lg:grid-cols-2">
-        {{-- Camembert --}}
+        {{-- Pie Chart / Camembert --}}
         <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <h2 class="mb-3 text-sm font-semibold text-slate-800">En cours de traitement vs clôturés</h2>
             @if($inProgress + $closed > 0)

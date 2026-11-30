@@ -6,7 +6,7 @@
         {{ $actions ?? '' }}
     </div>
 
-    <div class="rounded-lg bg-white p-6 shadow">
+    <div class="rounded-lg bg-white shadow p-6 ">
         {{ $slot }}
     </div>
 </x-layouts.app>

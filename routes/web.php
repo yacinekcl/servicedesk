@@ -10,6 +10,7 @@ use App\Http\Controllers\TicketProcessingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\NotificationController;
 
 Route::redirect('/', '/dashboard');
 
@@ -21,6 +22,11 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Notifications
+Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('/notifications/lues', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+Route::get('/notifications/{id}', [NotificationController::class, 'open'])->name('notifications.open');
 
     // Mes demandes (tous les rôles)
     Route::get('/mes-demandes', [TicketController::class, 'index'])->name('tickets.index');
