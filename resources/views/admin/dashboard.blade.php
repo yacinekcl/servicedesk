@@ -116,9 +116,7 @@
                     <p class="mt-2 truncate font-semibold text-slate-900">{{ $c['name'] }}</p>
                     <p class="mt-1 text-3xl font-bold text-[#f37021]">{{ $c['count'] }}</p>
                     <p class="text-xs text-slate-500">{{ $pct }} % des tickets</p>
-                    <div class="mt-3 h-1.5 rounded-full bg-slate-100">
-                        <div class="h-1.5 rounded-full bg-[#f37021]" style="width: {{ round($c['count'] / $maxCategory * 100) }}%"></div>
-                    </div>
+                    
                 </button>
             @empty
                 <div class="rounded-lg border border-slate-200 bg-white p-8 text-center text-slate-400 sm:col-span-2 lg:col-span-3">Aucune catégorie.</div>

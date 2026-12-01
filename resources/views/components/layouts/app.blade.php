@@ -145,19 +145,11 @@ $user = auth()->user();
     </script>
     @else
     <!-- Login/Guest Header -->
-    <header class="relative border-b-[7px] border-orange-500 bg-[#373c42]">
-        <div class="mx-auto flex h-16 max-w-6xl items-center px-4">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 text-lg font-semibold text-white">
-                <span>Service Desk</span>
-            </a>
-            <x-logo
-                class="pointer-events-none absolute left-1/2 top-1/2  h-14 w-auto -translate-x-1/2 -translate-y-1/2 sm:block" />
-        </div>
-    </header>
+    
 
     <!-- Login/Guest Content -->
     <main
-        class="flex min-h-[calc(100vh-4rem-7px)] items-center justify-center bg-cover bg-center bg-no-repeat"
+        class="flex min-h-[calc(100vh)] items-center justify-center bg-cover bg-center bg-no-repeat"
         style="background-image: url('{{ asset('images/login-background.jpg') }}')">
         {{ $slot }}
     </main>
